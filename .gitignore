@@ -1,0 +1,24 @@
+# Compilación de Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# VS Code / Eclipse
+.vscode/
+.classpath
+.project
+.settings/
+
+# Credenciales y configuración local (nunca se suben al repositorio)
+.env
+*.env
+src/main/resources/application-local.properties
+
+# Sistema operativo y registros
+.DS_Store
+Thumbs.db
+*.log

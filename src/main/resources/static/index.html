@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1e1b4b">
+    <title>Biblioteca · Panel de gestión</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- Interfaz web de la API Biblioteca. Consume los endpoints REST del mismo proyecto (ver app.js). -->
+<aside class="lateral">
+    <div class="marca">
+        <span class="marca-icono">📚</span>
+        <span><b>Biblioteca</b><small>Panel de gestión</small></span>
+    </div>
+    <nav class="menu" aria-label="Secciones">
+        <button type="button" data-vista="resumen"><span>🏠</span>Resumen</button>
+        <button type="button" data-vista="libros"><span>📘</span>Libros</button>
+        <button type="button" data-vista="revistas"><span>📰</span>Revistas</button>
+        <button type="button" data-vista="socios"><span>👥</span>Socios</button>
+        <button type="button" data-vista="prestamos"><span>🔄</span>Préstamos</button>
+    </nav>
+    <div class="pie-lateral">
+        <a href="/swagger-ui.html" target="_blank" rel="noopener">📄 Documentación de la API</a>
+        <span id="estado-api" class="estado-api">● Conectando…</span>
+    </div>
+</aside>
+
+<main class="contenido">
+    <header class="barra">
+        <h1 id="titulo-vista">Resumen</h1>
+        <button type="button" class="btn suave" id="refrescar">↻ Actualizar</button>
+    </header>
+
+    <!-- RESUMEN -->
+    <section class="vista" id="vista-resumen">
+        <div class="tarjetas">
+            <article class="kpi"><span class="kpi-icono">📘</span><div><small>Libros</small><b id="k-libros">–</b><em id="k-libros-sub"></em></div></article>
+            <article class="kpi"><span class="kpi-icono">📰</span><div><small>Revistas</small><b id="k-revistas">–</b><em id="k-revistas-sub"></em></div></article>
+            <article class="kpi"><span class="kpi-icono">👥</span><div><small>Socios</small><b id="k-socios">–</b><em id="k-socios-sub"></em></div></article>
+            <article class="kpi"><span class="kpi-icono">🔄</span><div><small>Préstamos activos</small><b id="k-prestamos">–</b><em id="k-prestamos-sub"></em></div></article>
+        </div>
+        <div class="panel">
+            <div class="panel-cab">
+                <h2>Préstamos activos</h2>
+                <button type="button" class="btn primario" data-ir="prestamos">+ Nuevo préstamo</button>
+            </div>
+            <div id="tabla-activos"></div>
+        </div>
+    </section>
+
+    <!-- LIBROS -->
+    <section class="vista" id="vista-libros" hidden>
+        <div class="herramientas">
+            <input type="search" id="buscar-libros" placeholder="Buscar por título, autor o ISBN…" aria-label="Buscar libros">
+            <select id="filtro-libros" aria-label="Filtrar por disponibilidad">
+                <option value="todos">Todos</option>
+                <option value="disponibles">Disponibles</option>
+                <option value="prestados">Prestados</option>
+            </select>
+            <button type="button" class="btn primario" data-accion="nuevo" data-tipo="libro">+ Nuevo libro</button>
+        </div>
+        <div class="panel" id="tabla-libros"></div>
+    </section>
+
+    <!-- REVISTAS -->
+    <section class="vista" id="vista-revistas" hidden>
+        <div class="herramientas">
+            <input type="search" id="buscar-revistas" placeholder="Buscar por título o edición…" aria-label="Buscar revistas">
+            <select id="filtro-revistas" aria-label="Filtrar por disponibilidad">
+                <option value="todos">Todas</option>
+                <option value="disponibles">Disponibles</option>
+                <option value="prestados">Prestadas</option>
+            </select>
+            <button type="button" class="btn primario" data-accion="nuevo" data-tipo="revista">+ Nueva revista</button>
+        </div>
+        <div class="panel" id="tabla-revistas"></div>
+    </section>
+
+    <!-- SOCIOS -->
+    <section class="vista" id="vista-socios" hidden>
+        <div class="herramientas">
+            <input type="search" id="buscar-socios" placeholder="Buscar por nombre, documento o correo…" aria-label="Buscar socios">
+            <button type="button" class="btn primario" data-accion="nuevo" data-tipo="socio">+ Nuevo socio</button>
+        </div>
+        <div class="panel" id="tabla-socios"></div>
+    </section>
+
+    <!-- PRÉSTAMOS -->
+    <section class="vista" id="vista-prestamos" hidden>
+        <div class="columnas">
+            <form class="panel formulario-prestamo" id="form-prestamo" novalidate>
+                <h2>Registrar préstamo</h2>
+                <label class="campo"><span>Socio</span><select name="socioId" id="sel-socio"></select></label>
+                <label class="campo"><span>Material disponible</span><select name="materialId" id="sel-material"></select></label>
+                <div class="vista-previa" id="vista-previa">Elige un socio y un material para ver las condiciones del préstamo.</div>
+                <button type="submit" class="btn primario ancho" id="btn-prestar">Registrar préstamo</button>
+            </form>
+            <div class="panel">
+                <div class="panel-cab">
+                    <h2>Historial</h2>
+                    <div class="chips" id="filtro-prestamos" role="group" aria-label="Filtrar préstamos">
+                        <button type="button" data-filtro="todos" class="activo">Todos</button>
+                        <button type="button" data-filtro="ACTIVO">Activos</button>
+                        <button type="button" data-filtro="VENCIDO">Vencidos</button>
+                        <button type="button" data-filtro="DEVUELTO">Devueltos</button>
+                    </div>
+                </div>
+                <div id="tabla-prestamos"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Ventana para crear / editar libros, revistas y socios -->
+<dialog id="dialogo-form" class="dialogo">
+    <form id="form-registro" novalidate>
+        <header><h2 id="form-titulo">Nuevo</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">✕</button></header>
+        <div id="form-campos"></div>
+        <footer>
+            <button type="button" class="btn suave" data-cerrar>Cancelar</button>
+            <button type="submit" class="btn primario" id="form-guardar">Guardar</button>
+        </footer>
+    </form>
+</dialog>
+
+<!-- Confirmación antes de eliminar o devolver -->
+<dialog id="dialogo-confirmar" class="dialogo pequeno">
+    <form method="dialog">
+        <header><h2 id="confirmar-titulo">¿Confirmar?</h2></header>
+        <p id="confirmar-texto"></p>
+        <footer>
+            <button value="no" class="btn suave">Cancelar</button>
+            <button value="si" class="btn primario" id="confirmar-si">Confirmar</button>
+        </footer>
+    </form>
+</dialog>
+
+<!-- Historial de préstamos de un socio -->
+<dialog id="dialogo-historial" class="dialogo">
+    <form method="dialog">
+        <header><h2 id="historial-titulo">Historial</h2><button value="cerrar" class="cerrar" aria-label="Cerrar">✕</button></header>
+        <div id="historial-contenido"></div>
+    </form>
+</dialog>
+
+<div id="avisos" class="avisos" aria-live="polite"></div>
+<noscript><p class="sin-js">Esta página necesita JavaScript para conectarse con la API.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
